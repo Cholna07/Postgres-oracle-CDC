@@ -1,0 +1,39 @@
+services:
+  connect:
+    build:
+      context: ./connect
+      dockerfile: Dockerfile
+    image: postgres-oracle-cdc-connect:1.0
+    container_name: postgres-oracle-connect
+    hostname: postgres-oracle-connect
+    ports:
+      - "8084:8083"
+    environment:
+      CONNECT_BOOTSTRAP_SERVERS: "istad-kafka-1:9090,istad-kafka-2:9090,istad-kafka-3:9090"
+      CONNECT_REST_ADVERTISED_HOST_NAME: "postgres-oracle-connect"
+      CONNECT_REST_PORT: 8083
+
+      CONNECT_GROUP_ID: "postgres-oracle-cdc-connect"
+
+      CONNECT_CONFIG_STORAGE_TOPIC: "postgres-oracle-cdc-configs"
+      CONNECT_OFFSET_STORAGE_TOPIC: "postgres-oracle-cdc-offsets"
+      CONNECT_STATUS_STORAGE_TOPIC: "postgres-oracle-cdc-status"
+
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 3
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 3
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 3
+
+      CONNECT_KEY_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_VALUE_CONVERTER: "org.apache.kafka.connect.json.JsonConverter"
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "true"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "true"
+
+      CONNECT_PLUGIN_PATH: "/usr/share/java,/usr/share/confluent-hub-components"
+
+    networks:
+      - ite-net
+
+networks:
+  ite-net:
+    external: true
+    name: ite-net

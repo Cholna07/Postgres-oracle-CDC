@@ -1,0 +1,32 @@
+{
+  "name": "oracle-sink",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "inventory_oracle.public.products",
+
+    "connection.url": "jdbc:oracle:thin:@//cdc-oracle:1521/FREEPDB1",
+    "connection.user": "cdc_user",
+    "connection.password": "CdcUser123",
+
+    "table.name.format": "PRODUCTS",
+    "auto.create": "false",
+    "auto.evolve": "false",
+
+    "insert.mode": "upsert",
+    "pk.mode": "record_key",
+    "pk.fields": "id",
+    "delete.enabled": "true",
+
+    "transforms": "unwrap,convertTimestamp",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.delete.tombstone.handling.mode": "tombstone",
+    "transforms.convertTimestamp.type": "org.apache.kafka.connect.transforms.TimestampConverter$Value",
+    "transforms.convertTimestamp.field": "updated_at",
+    "transforms.convertTimestamp.target.type": "Timestamp",
+    "transforms.convertTimestamp.format": "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
+
+    "db.timezone": "UTC",
+    "quote.sql.identifiers": "never"
+  }
+}
